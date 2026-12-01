@@ -9,14 +9,7 @@ import cn.banny.inspector.dex.Smali;
 import cn.banny.trace.StackTraces;
 import cn.banny.trace.TraceFile;
 import cn.banny.trace.TraceReader;
-import com.android.ddmlib.AdbCommandRejectedException;
-import com.android.ddmlib.AdbInitOptions;
-import com.android.ddmlib.AndroidDebugBridge;
-import com.android.ddmlib.IDevice;
-import com.android.ddmlib.InstallException;
-import com.android.ddmlib.NullOutputReceiver;
-import com.android.ddmlib.RawImage;
-import com.android.ddmlib.TimeoutException;
+import com.android.ddmlib.*;
 import com.android.ddmlib.logcat.LogCatMessage;
 import com.google.common.collect.ImmutableMap;
 import jline.console.ConsoleReader;
@@ -36,40 +29,13 @@ import org.apache.commons.logging.LogFactory;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
-import java.io.ByteArrayInputStream;
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
-import java.io.File;
-import java.io.FileWriter;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.io.PrintStream;
-import java.io.PrintWriter;
-import java.net.DatagramPacket;
-import java.net.DatagramSocket;
-import java.net.Inet4Address;
-import java.net.InetAddress;
-import java.net.InetSocketAddress;
-import java.net.NetworkInterface;
-import java.net.Socket;
-import java.net.SocketException;
+import java.io.*;
+import java.net.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.Date;
-import java.util.Enumeration;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Queue;
-import java.util.Set;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.LinkedBlockingQueue;
@@ -429,8 +395,8 @@ public class InspectorClient implements Runnable, BootCompleteListener {
 				}
 			}
 
-			cmd = cmd.replaceAll("fzp", "FZInspector.print");
-			cmd = cmd.replaceAll("fzi", "FZInspector.inspect");
+			cmd = cmd.replace("fzp", "FZInspector.print");
+			cmd = cmd.replace("fzi", "FZInspector.inspect");
 
 			if(cmd.startsWith(":")) {
 				cmd = "inspector" + cmd;
@@ -491,10 +457,11 @@ public class InspectorClient implements Runnable, BootCompleteListener {
 
 		System.out.println("Inspector as client mode.");
 
+		final int DEFAULT_ADB_PORT = 5037;
 		AndroidDebugBridge.init(AdbInitOptions.builder()
 				.withEnv(ImmutableMap.of())
 				.setClientSupportEnabled(false)
-				.enableUserManagedAdbMode(AndroidDebugBridge.DEFAULT_ADB_PORT)
+				.enableUserManagedAdbMode(DEFAULT_ADB_PORT)
 				.withEnv("ADB_LIBUSB", "0").build());
 
 		ConsoleReader reader = new ConsoleReader();
